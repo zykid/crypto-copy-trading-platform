@@ -20,6 +20,7 @@ from app.schemas.exchange_account import (
     Phase4SmallFundReviewResponse,
     RealBalancesResponse,
     RealOpenOrdersResponse,
+    RealPositionsResponse,
     RealReadOnlyCheckResponse,
     TestnetOrderWindowApprovalRequest,
     TestnetOrderWindowApprovalResponse,
@@ -57,6 +58,11 @@ from app.services.real_open_orders import (
     RealOpenOrdersAuthenticationError,
     RealOpenOrdersBlockedError,
     read_real_open_orders,
+)
+from app.services.real_positions import (
+    RealPositionsAuthenticationError,
+    RealPositionsBlockedError,
+    read_real_positions,
 )
 from app.services.real_read_only_check import (
     RealReadOnlyAccountNotFoundError,
@@ -347,6 +353,42 @@ def read_real_balances_endpoint(
         exchange_account_id=result.exchange_account_id,
         exchange_name=result.exchange_name,
         balances=list(result.balances),
+    )
+
+
+@router.get(
+    "/{account_id}/real-positions",
+    response_model=RealPositionsResponse,
+)
+def read_real_positions_endpoint(
+    account_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> RealPositionsResponse:
+    try:
+        result = read_real_positions(
+            db,
+            user_id=current_user.id,
+            exchange_account_id=account_id,
+        )
+    except RealPositionsBlockedError as exc:
+        status_code = status.HTTP_400_BAD_REQUEST
+        if "account not found" in exc.reasons:
+            status_code = status.HTTP_404_NOT_FOUND
+        raise HTTPException(status_code=status_code, detail={"reasons": list(exc.reasons)}) from exc
+    except RealPositionsAuthenticationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "reason": "production positions request failed",
+                "failure_type": exc.failure_type,
+                "exchange_code": exc.exchange_code,
+            },
+        ) from exc
+    return RealPositionsResponse(
+        exchange_account_id=result.exchange_account_id,
+        exchange_name=result.exchange_name,
+        positions=list(result.positions),
     )
 
 

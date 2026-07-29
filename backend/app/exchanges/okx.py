@@ -83,6 +83,7 @@ class OKXAdapter(ReadOnlyTestnetAdapter):
                 "quantity": item.get("pos"),
                 "entry_price": item.get("avgPx"),
                 "unrealized_pnl": item.get("upl"),
+                "leverage": item.get("lever"),
                 "raw": item,
             }
             for item in response.get("data", [])

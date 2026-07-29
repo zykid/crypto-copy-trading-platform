@@ -92,6 +92,22 @@ class RealBalancesResponse(BaseModel):
     balances: list[RealBalanceResponse]
 
 
+class RealPositionResponse(BaseModel):
+    symbol: str
+    side: str | None
+    quantity: str | None
+    entry_price: str | None
+    unrealized_pnl: str | None
+    leverage: str | None
+
+
+class RealPositionsResponse(BaseModel):
+    exchange_account_id: str
+    exchange_name: ExchangeName
+    read_only: bool = True
+    positions: list[RealPositionResponse]
+
+
 class TestnetOrderReconciliationItemResponse(BaseModel):
     execution_id: str
     status: str
