@@ -16,6 +16,8 @@ This file documents the first production runtime skeleton for the platform. It i
 - `scripts/backup/verify_backup_file.py`
 - `scripts/backup/verify_systemd_backup_timer.py`
 - `scripts/backup/retention_cleanup.py`
+- `scripts/deploy/production_bootstrap.sh`
+- `docs/one-command-production-deployment.md`
 - `docs/caddy-tailscale-verification.md`
 - `docs/frontend-production-image.md`
 - `docs/monitoring-placeholders.md`
@@ -84,6 +86,24 @@ Before using the production proxy, point `PUBLIC_DOMAIN` DNS to the server and m
 Follow `docs/caddy-tailscale-verification.md` to verify HTTPS issuance and private Tailscale access.
 
 ## Start Command
+
+For a guarded one-command bootstrap, follow `docs/one-command-production-deployment.md`. The script runs in check-only mode by default; actual deployment requires the explicit `--deploy` flag:
+
+```bash
+sudo bash scripts/deploy/production_bootstrap.sh \
+  --env-file /etc/crypto-copy-trading/.env.prod \
+  --storage-root /mnt/trading-data \
+  --min-free-gb 20
+
+# After reviewing a successful preflight:
+sudo bash scripts/deploy/production_bootstrap.sh \
+  --env-file /etc/crypto-copy-trading/.env.prod \
+  --storage-root /mnt/trading-data \
+  --min-free-gb 20 \
+  --deploy
+```
+
+The bootstrap starts only the core services. It does not start optional monitoring profiles, enable live trading, or submit orders.
 
 Create a real `.env.prod` from the example and replace every placeholder secret before starting services:
 

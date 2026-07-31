@@ -17,6 +17,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Validate deployment scripts
+        run: |
+          bash -n scripts/deploy/production_bootstrap.sh
+          bash scripts/deploy/production_bootstrap.sh --help
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
