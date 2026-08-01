@@ -2,6 +2,32 @@
 
 Multi-Tenant Crypto Trading & Copy Trading Platform V1.0.
 
+## 一键部署（生产环境）
+
+> 默认命令只执行安全预检，不会启动容器、开启真实交易或提交订单。只有人工确认预检结果后，显式添加 `--deploy` 才会启动生产核心服务。
+
+1. 参考 [`.env.prod.example`](.env.prod.example) 创建 `/etc/crypto-copy-trading/.env.prod`，并填写独立生成的生产密钥。
+2. 执行安全预检：
+
+```bash
+sudo bash scripts/deploy/production_bootstrap.sh \
+  --env-file /etc/crypto-copy-trading/.env.prod \
+  --storage-root /mnt/trading-data \
+  --min-free-gb 20
+```
+
+3. 人工核对预检结果后执行部署：
+
+```bash
+sudo bash scripts/deploy/production_bootstrap.sh \
+  --env-file /etc/crypto-copy-trading/.env.prod \
+  --storage-root /mnt/trading-data \
+  --min-free-gb 20 \
+  --deploy
+```
+
+完整准备步骤、安全门禁和部署后验证见 [一键生产部署说明](docs/one-command-production-deployment.md)。脚本源码见 [`production_bootstrap.sh`](scripts/deploy/production_bootstrap.sh)。
+
 当前阶段：GitHub + Docker Compose Mock 集成测试 + 第三阶段测试网准备。
 
 本阶段默认只允许：
